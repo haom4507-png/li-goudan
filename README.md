@@ -9,6 +9,42 @@
 
 ---
 
+## 🎯 关于本项目
+
+**李狗蛋** 是一个基于 **[OpenClaw](https://openclaw.ai)** 平台开发的智能家庭管家技能，参加 **OpenClaw 比赛生活龙虾赛道**。
+
+### 什么是 OpenClaw？
+
+[OpenClaw](https://openclaw.ai) 是一个强大的 AI Agent 平台，让你能够：
+
+- 🤖 **构建智能助手** - 创建具有 AI 能力的智能代理
+- 🔧 **扩展技能系统** - 通过技能（Skills）扩展 AI 的能力
+- 🌐 **多渠道集成** - 支持 Telegram、Discord、飞书、Web 等多种渠道
+- 💾 **数据持久化** - 自动管理对话历史和用户数据
+- 🎨 **灵活定制** - 完全可定制的 AI 行为和响应
+
+### 为什么选择 OpenClaw？
+
+| 特性 | 说明 |
+|------|------|
+| **🧠 智能** | 内置 GLM-5 等强大的 AI 模型 |
+| **🔧 易用** | 简单的技能定义和命令系统 |
+| **🌐 开放** | 开源、可扩展、社区活跃 |
+| **📦 丰富** | ClawHub 市场提供大量现成技能 |
+| **🔒 安全** | 本地数据存储，隐私保护 |
+
+### 李狗蛋与 OpenClaw
+
+李狗蛋充分利用了 OpenClaw 的强大能力：
+
+- **🤖 AI 驱动** - 使用 GLM-5 模型提供智能分析和建议
+- **💾 数据管理** - 利用 OpenClaw 的数据持久化系统
+- **🔧 技能系统** - 符合 OpenClaw 技能标准（SKILL.md）
+- **🌐 多渠道** - 可在 Telegram、Discord、Web 等使用
+- **📦 ClawHub** - 可发布到 ClawHub 技能市场
+
+---
+
 ## 🚀 快速开始（30秒安装）
 
 ### 方式1：ClawHub 一键安装（推荐）⭐
@@ -16,6 +52,8 @@
 ```bash
 clawhub install li-goudan
 ```
+
+> 💡 **提示**: ClawHub 是 OpenClaw 的官方技能市场，提供一键安装和更新功能
 
 ### 方式2：一键安装脚本
 
@@ -225,19 +263,44 @@ goudan weekly            # 查看周报（周日）
 
 ### 必需
 - ✅ **Node.js 18+**
-- ✅ **OpenClaw 2026.3.0+**
+- ✅ **OpenClaw 2026.3.0+** - [安装指南](https://docs.openclaw.ai)
 
-### 可选
+### 推荐
 - 🔔 **Telegram Bot Token**（用于推送提醒）
+- 🤖 **GLM-5 API**（OpenClaw 默认集成）
+
+### OpenClaw 安装
+
+如果你还没有安装 OpenClaw：
+
+```bash
+# 全局安装 OpenClaw
+npm install -g openclaw
+
+# 初始化配置
+openclaw init
+
+# 启动 Gateway
+openclaw gateway start
+```
+
+详细安装指南请查看 [OpenClaw 官方文档](https://docs.openclaw.ai)
 
 ---
 
 ## 📖 完整文档
 
+### 项目文档
 - **[快速开始指南](./docs/QUICK_START_GUIDE.md)** - 新手必读
 - **[功能介绍](./docs/PROJECT_PLAN.md)** - 完整功能说明
 - **[使用指南](./docs/HOW_TO_USE.md)** - 详细使用说明
 - **[API 文档](./docs/UPDATE_v0.6.0_ULTIMATE.md)** - 高级功能
+
+### OpenClaw 相关
+- **[OpenClaw 官方文档](https://docs.openclaw.ai)** - 平台使用指南
+- **[ClawHub 技能市场](https://clawhub.ai)** - 发现更多技能
+- **[OpenClaw GitHub](https://github.com/openclaw/openclaw)** - 源码和贡献
+- **[OpenClaw 社区](https://discord.com/invite/clawd)** - 加入社区
 
 ---
 
@@ -257,6 +320,13 @@ goudan weekly            # 查看周报（周日）
 - 🧠 **4大智能引擎** - 关联、预测、建议、目标
 - 📊 **综合评分** - 4维度100分制
 - 💡 **个性化建议** - 基于数据的智能推荐
+- 🤖 **AI 驱动** - 使用 GLM-5 模型
+
+### ✅ OpenClaw 集成
+- 🔧 **技能系统** - 完全符合 OpenClaw 标准
+- 💾 **数据持久化** - 利用 OpenClaw 数据管理
+- 🌐 **多渠道支持** - Telegram、Discord、Web 等
+- 📦 **ClawHub 就绪** - 可发布到官方市场
 
 ---
 
@@ -314,9 +384,15 @@ MIT License - 详见 [LICENSE](./LICENSE)
 ## 🙏 致谢
 
 感谢以下开源项目：
-- [OpenClaw](https://openclaw.ai) - 强大的 AI Agent 平台
-- [ClawHub](https://clawhub.ai) - 技能市场
-- [GLM-5](https://open.bigmodel.cn) - AI 模型支持
+
+### 核心平台
+- **[OpenClaw](https://openclaw.ai)** - 强大的 AI Agent 平台
+- **[ClawHub](https://clawhub.ai)** - 技能市场
+- **[GLM-5](https://open.bigmodel.cn)** - AI 模型支持
+
+### 社区
+- **[OpenClaw 社区](https://discord.com/invite/clawd)** - 活跃的开发者社区
+- 所有贡献者和用户的支持
 
 ---
 
