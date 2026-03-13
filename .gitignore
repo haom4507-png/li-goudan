@@ -1,0 +1,33 @@
+@node_modules/
+@package-lock.json
+@.DS_Store
+@*.log
+@npm-debug.log*
+@yarn-debug.log*
+@yarn-error.log*
+
+# 环境变量
+@.env
+@.env.local
+@.env.*.local
+
+# IDE
+@.vscode/
+@.idea/
+@*.swp
+@*.swo
+@*~
+
+# 测试覆盖率
+@coverage/
+@.nyc_output/
+
+# 临时文件
+@tmp/
+@temp/
+@*.tmp
+
+# 数据文件（这些会在用户本地生成）
+@data/
+@*.db
+@*.sqlite
