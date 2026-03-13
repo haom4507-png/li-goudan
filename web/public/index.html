@@ -1,10 +1,11 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>🐕 李狗蛋 - 可视化管理界面</title>
+    <title>🐕 李狗蛋 - 智能数据仪表板</title>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <style>
         * {
             margin: 0;
@@ -12,495 +13,1307 @@
             box-sizing: border-box;
         }
 
+        :root {
+            --bg-primary: #0a0e1a;
+            --bg-secondary: #0f1629;
+            --bg-card: #141b2d;
+            --bg-card-hover: #1a2238;
+            --accent-cyan: #06b6d4;
+            --accent-purple: #8b5cf6;
+            --accent-pink: #ec4899;
+            --accent-green: #10b981;
+            --accent-orange: #f59e0b;
+            --text-primary: #ffffff;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --border-color: rgba(148, 163, 184, 0.1);
+        }
+
         body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft YaHei', sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: 'Space Grotesk', -apple-system, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
             min-height: 100vh;
-            padding: 20px;
+            overflow-x: hidden;
         }
 
         .container {
-            max-width: 1400px;
+            max-width: 1800px;
             margin: 0 auto;
+            padding: 30px;
         }
 
+        /* Header */
         header {
-            background: white;
-            border-radius: 15px;
-            padding: 30px;
-            margin-bottom: 30px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
             display: flex;
             justify-content: space-between;
             align-items: center;
+            margin-bottom: 40px;
+            padding-bottom: 30px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .logo-icon {
+            font-size: 48px;
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 20px rgba(6, 182, 212, 0.5));
         }
 
         h1 {
             font-size: 32px;
-            color: #333;
+            font-weight: 700;
+            letter-spacing: -0.02em;
         }
 
         .subtitle {
-            color: #666;
-            margin-top: 5px;
+            color: var(--text-secondary);
+            font-size: 14px;
+            font-weight: 400;
+            margin-top: 4px;
         }
 
-        .time {
-            font-size: 18px;
-            color: #666;
+        .header-stats {
+            display: flex;
+            gap: 30px;
         }
 
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-top: 4px;
+        }
+
+        /* Grid */
         .grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            grid-template-columns: repeat(4, 1fr);
             gap: 20px;
             margin-bottom: 30px;
         }
 
+        /* Cards */
         .card {
-            background: white;
-            border-radius: 15px;
-            padding: 25px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 24px;
+            border: 1px solid var(--border-color);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--accent-cyan), var(--accent-purple));
+            transform: scaleX(0);
             transition: transform 0.3s ease;
         }
 
         .card:hover {
-            transform: translateY(-5px);
+            background: var(--bg-card-hover);
+            transform: translateY(-4px);
+            box-shadow: 0 10px 40px rgba(6, 182, 212, 0.1);
+        }
+
+        .card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
         }
 
         .card-title {
-            font-size: 20px;
-            color: #333;
-            margin-bottom: 15px;
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-secondary);
             display: flex;
             align-items: center;
             gap: 10px;
         }
 
-        .card-title span {
-            font-size: 28px;
+        .card-icon {
+            font-size: 24px;
         }
 
-        .metric {
+        .card-value {
+            font-size: 36px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .card-meta {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin: 15px 0;
-            padding: 15px;
-            background: #f8f9fa;
-            border-radius: 10px;
+            color: var(--text-muted);
+            font-size: 13px;
+        }
+
+        .card-change {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .change-positive {
+            color: var(--accent-green);
+        }
+
+        .change-negative {
+            color: var(--accent-pink);
+        }
+
+        /* Large Cards */
+        .card-large {
+            grid-column: span 2;
+        }
+
+        /* Metrics Grid */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin-top: 20px;
+        }
+
+        .metric-item {
+            padding: 16px;
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
         }
 
         .metric-label {
-            color: #666;
-            font-size: 16px;
+            color: var(--text-muted);
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 8px;
         }
 
         .metric-value {
-            font-size: 32px;
-            font-weight: bold;
-            color: #667eea;
+            font-size: 24px;
+            font-weight: 600;
         }
 
-        .progress-bar {
+        .metric-bar {
             width: 100%;
-            height: 10px;
-            background: #e9ecef;
-            border-radius: 5px;
+            height: 4px;
+            background: rgba(148, 163, 184, 0.1);
+            border-radius: 2px;
+            margin-top: 12px;
             overflow: hidden;
-            margin-top: 10px;
         }
 
-        .progress-fill {
+        .metric-fill {
             height: 100%;
-            background: linear-gradient(90deg, #667eea, #764ba2);
+            border-radius: 2px;
             transition: width 0.5s ease;
         }
 
-        .insight-card {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-        }
-
-        .insight-card .card-title,
-        .insight-card .metric-label,
-        .insight-card .metric-value {
-            color: white;
-        }
-
-        .insight-item {
-            padding: 10px 0;
-            border-bottom: 1px solid rgba(255,255,255,0.2);
-        }
-
-        .insight-item:last-child {
-            border-bottom: none;
-        }
-
-        .score-circle {
-            width: 100px;
-            height: 100px;
-            border-radius: 50%;
-            background: white;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin: 0 auto;
-            font-size: 32px;
-            font-weight: bold;
-            color: #667eea;
-        }
-
-        .charts {
+        /* Charts */
+        .charts-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            grid-template-columns: repeat(2, 1fr);
             gap: 20px;
             margin-bottom: 30px;
         }
 
         .chart-card {
-            background: white;
-            border-radius: 15px;
-            padding: 25px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 24px;
+            border: 1px solid var(--border-color);
         }
 
         .chart-container {
-            width: 100%;
-            height: 300px;
             position: relative;
+            height: 250px;
+            margin-top: 20px;
         }
 
-        canvas {
-            width: 100% !important;
-            height: 300px !important;
+        /* Activity Feed */
+        .activity-feed {
+            max-height: 300px;
+            overflow-y: auto;
         }
 
-        footer {
-            background: white;
-            border-radius: 15px;
-            padding: 20px;
-            text-align: center;
-            color: #666;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        .activity-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+            padding: 16px 0;
+            border-bottom: 1px solid var(--border-color);
+            transition: all 0.2s ease;
         }
 
-        .badge {
-            display: inline-block;
-            padding: 5px 15px;
-            background: #667eea;
-            color: white;
-            border-radius: 20px;
+        .activity-item:last-child {
+            border-bottom: none;
+        }
+
+        .activity-item:hover {
+            padding-left: 8px;
+        }
+
+        .activity-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .activity-content {
+            flex: 1;
+        }
+
+        .activity-title {
             font-size: 14px;
-            margin: 0 5px;
+            font-weight: 500;
+            margin-bottom: 4px;
         }
 
-        .status-dot {
-            display: inline-block;
-            width: 10px;
-            height: 10px;
-            background: #4caf50;
-            border-radius: 50%;
-            margin-right: 5px;
-            animation: pulse 2s infinite;
+        .activity-time {
+            color: var(--text-muted);
+            font-size: 12px;
         }
 
-        @keyframes pulse {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.5; }
+        /* Tags */
+        .tag {
+            display: inline-flex;
+            align-items: center;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            margin: 4px;
         }
 
-        .loading {
-            text-align: center;
-            padding: 20px;
-            color: #666;
+        .tag-cyan {
+            background: rgba(6, 182, 212, 0.15);
+            color: var(--accent-cyan);
+        }
+
+        .tag-purple {
+            background: rgba(139, 92, 246, 0.15);
+            color: var(--accent-purple);
+        }
+
+        .tag-pink {
+            background: rgba(236, 72, 153, 0.15);
+            color: var(--accent-pink);
+        }
+
+        .tag-green {
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--accent-green);
+        }
+
+        .tag-orange {
+            background: rgba(245, 158, 11, 0.15);
+            color: var(--accent-orange);
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-secondary);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--text-muted);
+            border-radius: 3px;
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .card {
+            animation: fadeInUp 0.5s ease forwards;
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .grid, .charts-grid {
+                grid-template-columns: 1fr;
+            }
+            header {
+                flex-direction: column;
+                gap: 20px;
+            }
+            .header-stats {
+                width: 100%;
+                justify-content: space-around;
+            }
         }
     </style>
 </head>
 <body>
     <div class="container">
-        <!-- 头部 -->
+        <!-- Navigation -->
+        <div style="margin-bottom: 30px;">
+            <a href="/" style="display: inline-block; padding: 10px 20px; color: #06b6d4; background: rgba(6, 182, 212, 0.15); text-decoration: none; border-radius: 8px; margin-right: 10px; font-weight: 600;">📊 数据仪表板</a>
+            <a href="/monitor.html" style="display: inline-block; padding: 10px 20px; color: #94a3b8; text-decoration: none; border-radius: 8px; margin-right: 10px; transition: all 0.3s;">🤖 系统监控</a>
+        </div>
+        
+        <!-- Header -->
         <header>
-            <div>
-                <h1>🐕 李狗蛋</h1>
-                <p class="subtitle">OpenClaw 家庭智能管家 - 可视化管理界面</p>
+            <div class="logo">
+                <div class="logo-icon">🐕</div>
+                <div>
+                    <h1>李狗蛋</h1>
+                    <div class="subtitle">智能数据仪表板 · 实时监控</div>
+                </div>
             </div>
-            <div class="time" id="currentTime"></div>
+            <div class="header-stats">
+                <div class="stat-item">
+                    <div class="stat-value" id="totalScore">--</div>
+                    <div class="stat-label">综合评分</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="todayRecords">0</div>
+                    <div class="stat-label">今日记录</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="streakDays">0</div>
+                    <div class="stat-label">连续天数</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="currentTime">--:--</div>
+                    <div class="stat-label">当前时间</div>
+                </div>
+            </div>
         </header>
 
-        <!-- 综合评分 -->
+        <!-- Top Metrics -->
         <div class="grid">
-            <div class="card insight-card">
-                <div class="card-title">
-                    <span>🏆</span> 综合评分
-                </div>
-                <div class="score-circle" id="totalScore">--</div>
-                <div style="text-align: center; margin-top: 15px;">
-                    <span class="badge" id="healthBadge">健康: --</span>
-                    <span class="badge" id="moodBadge">心情: --</span>
-                    <span class="badge" id="financeBadge">财务: --</span>
-                    <span class="badge" id="habitsBadge">习惯: --</span>
-                </div>
-            </div>
-
-            <!-- 健康管理 -->
+            <!-- 健康指数 -->
             <div class="card">
-                <div class="card-title">
-                    <span>💧</span> 健康管理
+                <div class="card-header">
+                    <div class="card-title">
+                        <span class="card-icon">💧</span> 健康指数
+                    </div>
                 </div>
-                <div class="metric">
-                    <span class="metric-label">今日喝水</span>
-                    <span class="metric-value" id="waterCount">--</span>
+                <div class="card-value" id="healthScore">--</div>
+                <div class="card-meta">
+                    <span>喝水完成度</span>
+                    <span class="change-positive" id="waterChange">+0%</span>
                 </div>
-                <div class="progress-bar">
-                    <div class="progress-fill" id="waterProgress" style="width: 0%"></div>
-                </div>
-                <div class="metric">
-                    <span class="metric-label">今日运动</span>
-                    <span class="metric-value" id="exerciseCount">--</span>
-                </div>
-                <div class="progress-bar">
-                    <div class="progress-fill" id="exerciseProgress" style="width: 0%"></div>
+                <div class="metrics-grid">
+                    <div class="metric-item">
+                        <div class="metric-label">今日喝水</div>
+                        <div class="metric-value" id="waterCount">0/8杯</div>
+                        <div class="metric-bar">
+                            <div class="metric-fill" id="waterBar" style="width: 0%; background: var(--accent-cyan);"></div>
+                        </div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-label">今日运动</div>
+                        <div class="metric-value" id="exerciseCount">0/30分</div>
+                        <div class="metric-bar">
+                            <div class="metric-fill" id="exerciseBar" style="width: 0%; background: var(--accent-purple);"></div>
+                        </div>
+                    </div>
                 </div>
             </div>
 
             <!-- 饮食记录 -->
             <div class="card">
-                <div class="card-title">
-                    <span>🍽️</span> 饮食记录
+                <div class="card-header">
+                    <div class="card-title">
+                        <span class="card-icon">🍽️</span> 饮食记录
+                    </div>
                 </div>
-                <div class="metric">
-                    <span class="metric-label">今日餐数</span>
-                    <span class="metric-value" id="mealCount">--</span>
+                <div class="card-value"><span id="totalCalories">0</span> 卡</div>
+                <div class="card-meta">
+                    <span>今日热量摄入</span>
+                    <span class="tag tag-cyan" id="mealCount">0餐</span>
                 </div>
-                <div class="metric">
-                    <span class="metric-label">总热量</span>
-                    <span class="metric-value" id="totalCalories">--</span>
+                <div class="metrics-grid">
+                    <div class="metric-item">
+                        <div class="metric-label">蛋白质</div>
+                        <div class="metric-value" id="proteinCount">0g</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-label">碳水化合物</div>
+                        <div class="metric-value" id="carbCount">0g</div>
+                    </div>
                 </div>
             </div>
 
             <!-- 财务管理 -->
             <div class="card">
-                <div class="card-title">
-                    <span>💰</span> 财务管理
+                <div class="card-header">
+                    <div class="card-title">
+                        <span class="card-icon">💰</span> 财务管理
+                    </div>
                 </div>
-                <div class="metric">
-                    <span class="metric-label">今日支出</span>
-                    <span class="metric-value" id="todayExpense">--</span>
+                <div class="card-value">¥<span id="todayExpense">0</span></div>
+                <div class="card-meta">
+                    <span>今日支出</span>
+                    <span class="change-negative" id="expenseChange">-0%</span>
                 </div>
-                <div class="metric">
-                    <span class="metric-label">今日收入</span>
-                    <span class="metric-value" id="todayIncome">--</span>
+                <div class="metrics-grid">
+                    <div class="metric-item">
+                        <div class="metric-label">今日收入</div>
+                        <div class="metric-value" id="todayIncome">¥0</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-label">本月支出</div>
+                        <div class="metric-value" id="monthExpense">¥0</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 习惯追踪 -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <span class="card-icon">✅</span> 习惯追踪
+                    </div>
+                </div>
+                <div class="card-value"><span id="habitsCompleted">0</span>/<span id="habitsTotal">0</span></div>
+                <div class="card-meta">
+                    <span>今日完成</span>
+                    <span class="tag tag-green" id="maxStreak">最长0天</span>
+                </div>
+                <div class="metrics-grid">
+                    <div class="metric-item">
+                        <div class="metric-label">连续打卡</div>
+                        <div class="metric-value" id="streakCount">0天</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-label">完成率</div>
+                        <div class="metric-value" id="completionRate">0%</div>
+                    </div>
                 </div>
             </div>
         </div>
 
-        <!-- 智能洞察 -->
+        <!-- 天气和故事 -->
+        <header>
+            <div class="header-left">
+                <h1>🐕 李狗蛋 <span style="font-size: 14px; opacity: 0.7;">v0.6.0</span></h1>
+                <p class="subtitle">OpenClaw 生活助手</p>
+            </div>
+            <div class="header-right">
+                <div class="stat-item">
+                    <div class="stat-label">综合评分</div>
+                    <div class="stat-value" id="totalScore">--</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">今日记录</div>
+                    <div class="stat-value" id="todayRecords">0</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">连续天数</div>
+                    <div class="stat-value" id="streakDays">0天</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label" id="currentTime">--:--:--</div>
+                    <div class="stat-value" id="currentDate">----年--月--日</div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Navigation -->
+        <div style="margin-bottom: 30px;">
+            <a href="/" style="display: inline-block; padding: 10px 20px; color: #06b6d4; background: rgba(6, 182, 212, 0.15); text-decoration: none; border-radius: 8px; margin-right: 10px; font-weight: 600;">📊 数据仪表板</a>
+            <a href="/monitor.html" style="display: inline-block; padding: 10px 20px; color: #94a3b8; text-decoration: none; border-radius: 8px; margin-right: 10px; transition: all 0.3s;">🤖 系统监控</a>
+        </div>
+        
+        <!-- 第一行：核心数据 -->
         <div class="grid">
+            <!-- 天气关怀 -->
             <div class="card">
-                <div class="card-title">
-                    <span>💡</span> 智能洞察
+                <div class="card-header">
+                    <div class="card-title">
+                        <span class="card-icon">🌤️</span> 天气关怀
+                    </div>
                 </div>
-                <div id="insights">
-                    <div class="loading">加载中...</div>
+                <div class="card-value" id="weatherTemp">--°C</div>
+                <div class="card-meta">
+                    <span id="weatherDesc">获取中...</span>
+                    <span class="tag tag-cyan" id="weatherCity">--</span>
+                </div>
+                <div class="metrics-grid">
+                    <div class="metric-item">
+                        <div class="metric-label">穿衣建议</div>
+                        <div class="metric-value" id="clothingAdvice" style="font-size: 14px;">--</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-label">运动建议</div>
+                        <div class="metric-value" id="exerciseAdvice" style="font-size: 14px;">--</div>
+                    </div>
                 </div>
             </div>
 
+            <!-- 睡前故事 -->
             <div class="card">
-                <div class="card-title">
-                    <span>🎯</span> 智能建议
+                <div class="card-header">
+                    <div class="card-title">
+                        <span class="card-icon">🎙️</span> 睡前故事
+                    </div>
                 </div>
-                <div id="suggestions">
-                    <div class="loading">加载中...</div>
+                <div class="card-value" id="storyCount">0</div>
+                <div class="card-meta">
+                    <span>故事库</span>
+                    <span class="tag tag-purple">陪伴时光</span>
+                </div>
+                <div id="randomStory" style="margin-top: 12px; padding: 12px; background: var(--bg-secondary); border-radius: 8px; max-height: 100px; overflow-y: auto; color: var(--text-secondary); font-size: 13px; line-height: 1.6;">
+                    点击"听故事"开始...
+                </div>
+                <button onclick="loadRandomStory()" style="width: 100%; margin-top: 12px; padding: 10px; background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple)); border: none; border-radius: 8px; color: white; font-weight: 600; cursor: pointer; transition: all 0.3s;">
+                    🎧 听个故事
+                </button>
+            </div>
+
+            <!-- 睡眠质量 -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <span class="card-icon">😴</span> 睡眠质量
+                    </div>
+                </div>
+                <div class="card-value" id="sleepHours">--</div>
+                <div class="card-meta">
+                    <span>昨晚睡眠时长</span>
+                    <span class="tag tag-purple" id="sleepQuality">--</span>
+                </div>
+                <div class="metrics-grid">
+                    <div class="metric-item">
+                        <div class="metric-label">入睡时间</div>
+                        <div class="metric-value" id="sleepStart">--</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-label">醒来时间</div>
+                        <div class="metric-value" id="sleepEnd">--</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 心情日记 -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <span class="card-icon">😊</span> 心情日记
+                    </div>
+                </div>
+                <div class="card-value" id="moodEmoji">--</div>
+                <div class="card-meta">
+                    <span>今日心情</span>
+                    <span class="tag tag-pink" id="moodCount">0条记录</span>
+                </div>
+                <div id="moodNotes" style="margin-top: 12px; max-height: 120px; overflow-y: auto;"></div>
+            </div>
+
+            <!-- 购物清单 -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <span class="card-icon">🛒</span> 购物清单
+                    </div>
+                </div>
+                <div class="card-value"><span id="shoppingTotal">0</span> 项</div>
+                <div class="card-meta">
+                    <span>待购物品</span>
+                    <span class="tag tag-orange" id="shoppingBought">已购0项</span>
+                </div>
+                <div id="shoppingList" style="margin-top: 12px; max-height: 120px; overflow-y: auto;"></div>
+            </div>
+
+            <!-- 纪念日 -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <span class="card-icon">🎉</span> 纪念日提醒
+                    </div>
+                </div>
+                <div class="card-value" id="nextAnniversary">--</div>
+                <div class="card-meta">
+                    <span>即将到来</span>
+                    <span class="tag tag-cyan" id="anniversaryDays">--</span>
+                </div>
+                <div id="anniversaryList" style="margin-top: 12px; max-height: 120px; overflow-y: auto;"></div>
+            </div>
+        </div>
+
+        <!-- 第六行：家庭和目标 -->
+        <div class="grid" style="grid-template-columns: 1fr 1fr;">
+            <!-- 家庭管理 -->
+            <div class="card card-large">
+                <div class="card-header">
+                    <div class="card-title">
+                        <span class="card-icon">👨‍👩‍👧‍👦</span> 家庭管理
+                    </div>
+                </div>
+                <div class="metrics-grid">
+                    <div class="metric-item">
+                        <div class="metric-label">家庭成员</div>
+                        <div class="metric-value" id="familyMembers">0人</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-label">今日家务</div>
+                        <div class="metric-value" id="houseworkTotal">0项</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-label">已完成</div>
+                        <div class="metric-value" id="houseworkDone">0项</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-label">待完成</div>
+                        <div class="metric-value" id="houseworkPending">0项</div>
+                    </div>
+                </div>
+                <div id="houseworkList" style="margin-top: 16px; max-height: 150px; overflow-y: auto;"></div>
+            </div>
+
+            <!-- 目标追踪 -->
+            <div class="card card-large">
+                <div class="card-header">
+                    <div class="card-title">
+                        <span class="card-icon">🎯</span> 目标追踪
+                    </div>
+                </div>
+                <div id="goalsList">
+                    <div style="text-align: center; padding: 40px; color: var(--text-muted);">
+                        暂无进行中的目标
+                    </div>
                 </div>
             </div>
         </div>
 
-        <!-- 数据可视化 -->
-        <div class="charts">
-            <div class="chart-card">
-                <div class="card-title">
-                    <span>📊</span> 健康趋势（近7天）
+        <!-- Charts -->
+        <h2 style="margin-top: 40px; margin-bottom: 20px; font-size: 24px;">📊 数据可视化</h2>
+        <div class="charts-grid">
+            <!-- 健康趋势 -->
+            <div class="chart-card card-large">
+                <div class="card-header">
+                    <div class="card-title">
+                        <span class="card-icon">📊</span> 健康趋势（近7天）
+                    </div>
                 </div>
                 <div class="chart-container">
                     <canvas id="weeklyChart"></canvas>
                 </div>
             </div>
 
-            <div class="chart-card">
-                <div class="card-title">
-                    <span>📈</span> 财务分析（近7天）
+            <!-- 财务分析 -->
+            <div class="chart-card card-large">
+                <div class="card-header">
+                    <div class="card-title">
+                        <span class="card-icon">📈</span> 财务分析（近7天）
+                    </div>
                 </div>
                 <div class="chart-container">
                     <canvas id="trendChart"></canvas>
                 </div>
             </div>
 
+            <!-- 支出分类 -->
             <div class="chart-card">
-                <div class="card-title">
-                    <span>🍕</span> 支出分类
+                <div class="card-header">
+                    <div class="card-title">
+                        <span class="card-icon">🍕</span> 支出分类
+                    </div>
                 </div>
                 <div class="chart-container">
                     <canvas id="categoryChart"></canvas>
                 </div>
             </div>
 
+            <!-- 今日活动 -->
             <div class="chart-card">
-                <div class="card-title">
-                    <span>⭐</span> 习惯完成度
+                <div class="card-header">
+                    <div class="card-title">
+                        <span class="card-icon">📝</span> 今日活动
+                    </div>
                 </div>
-                <div class="chart-container">
-                    <canvas id="habitsChart"></canvas>
+                <div class="activity-feed" id="activityFeed">
+                    <div class="loading">加载中...</div>
                 </div>
             </div>
         </div>
-
-        <!-- 页脚 -->
-        <footer>
-            <p>
-                <span class="status-dot"></span>
-                李狗蛋 Web UI v0.6.0 |
-                数据实时同步 |
-                <a href="https://github.com/haom4507-png/li-goudan" target="_blank">GitHub</a>
-            </p>
-        </footer>
     </div>
 
     <script>
         // 更新时间
         function updateTime() {
             const now = new Date();
-            const options = {
-                year: 'numeric',
-                month: '2-digit',
-                day: '2-digit',
-                weekday: 'long',
-                hour: '2-digit',
-                minute: '2-digit',
-                second: '2-digit',
-                hour12: false
-            };
-            document.getElementById('currentTime').textContent =
-                now.toLocaleString('zh-CN', options);
+            const timeStr = now.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
+            document.getElementById('currentTime').textContent = timeStr;
         }
 
-        // 加载数据
-        async function loadData() {
+        // 加载所有数据
+        async function loadAllData() {
             try {
-                // 加载摘要数据
+                // 加载摘要
                 const summaryRes = await fetch('/api/summary');
                 const summary = await summaryRes.json();
 
-                // 更新健康数据
-                document.getElementById('waterCount').textContent =
-                    summary.health.water + '/8 杯';
-                document.getElementById('waterProgress').style.width =
-                    (summary.health.water / 8 * 100) + '%';
-
-                document.getElementById('exerciseCount').textContent =
-                    summary.health.exercise + '/30 分钟';
-                document.getElementById('exerciseProgress').style.width =
-                    (summary.health.exercise / 30 * 100) + '%';
-
-                // 更新饮食数据
-                document.getElementById('mealCount').textContent =
-                    summary.food.meals + ' 餐';
-                document.getElementById('totalCalories').textContent =
-                    summary.food.calories + ' 卡';
-
-                // 更新财务数据
-                document.getElementById('todayExpense').textContent =
-                    '¥' + summary.finance.expense.toFixed(2);
-                document.getElementById('todayIncome').textContent =
-                    '¥' + summary.finance.income.toFixed(2);
-
-                // 加载分析数据
+                // 加载分析
                 const analyzeRes = await fetch('/api/analyze');
                 const analyze = await analyzeRes.json();
 
-                // 更新评分
+                // 更新头部统计
                 const totalScore = Math.round(
                     (analyze.score.health + analyze.score.mood +
                      analyze.score.finance + analyze.score.habits) / 4
                 );
                 document.getElementById('totalScore').textContent = totalScore;
+                document.getElementById('healthScore').textContent = analyze.score.health;
 
-                document.getElementById('healthBadge').textContent =
-                    '健康: ' + analyze.score.health;
-                document.getElementById('moodBadge').textContent =
-                    '心情: ' + analyze.score.mood;
-                document.getElementById('financeBadge').textContent =
-                    '财务: ' + analyze.score.finance;
-                document.getElementById('habitsBadge').textContent =
-                    '习惯: ' + analyze.score.habits;
+                // 计算今日记录数
+                const todayRecords = 
+                    summary.health.water + 
+                    summary.food.meals + 
+                    (summary.finance.expense > 0 ? 1 : 0);
+                document.getElementById('todayRecords').textContent = todayRecords;
 
-                // 更新洞察
-                const insightsHtml = analyze.insights.map(insight =>
-                    `<div class="insight-item">• ${insight}</div>`
-                ).join('');
-                document.getElementById('insights').innerHTML = insightsHtml;
+                // 更新健康数据
+                document.getElementById('waterCount').textContent = 
+                    summary.health.water + '/8杯';
+                document.getElementById('waterBar').style.width = 
+                    (summary.health.water / 8 * 100) + '%';
 
-                // 更新建议
-                const suggestionsHtml = analyze.suggestions.map(suggestion =>
-                    `<div class="insight-item">• ${suggestion}</div>`
-                ).join('');
-                document.getElementById('suggestions').innerHTML = suggestionsHtml;
+                document.getElementById('exerciseCount').textContent = 
+                    summary.health.exercise + '/30分';
+                document.getElementById('exerciseBar').style.width = 
+                    (summary.health.exercise / 30 * 100) + '%';
 
+                // 更新饮食数据
+                document.getElementById('totalCalories').textContent = summary.food.calories;
+                document.getElementById('mealCount').textContent = summary.food.meals + '餐';
+
+                // 更新财务数据
+                document.getElementById('todayExpense').textContent = 
+                    summary.finance.expense.toFixed(2);
+                document.getElementById('todayIncome').textContent = 
+                    '¥' + summary.finance.income.toFixed(2);
+
+                // 加载习惯数据
+                const habitsRes = await fetch('/api/habits');
+                const habits = await habitsRes.json();
+
+                const total = habits.list ? habits.list.length : 0;
+                const today = new Date().toISOString().split('T')[0];
+                let completed = 0;
+                let maxStreak = 0;
+
+                if (habits.list) {
+                    habits.list.forEach(habit => {
+                        if (habits.checkIns && habits.checkIns[today] && habits.checkIns[today][habit.name]) {
+                            completed++;
+                        }
+                        if (habit.streak > maxStreak) {
+                            maxStreak = habit.streak;
+                        }
+                    });
+                }
+
+                document.getElementById('habitsCompleted').textContent = completed;
+                document.getElementById('habitsTotal').textContent = total;
+                document.getElementById('completionRate').textContent = 
+                    total > 0 ? Math.round(completed / total * 100) + '%' : '0%';
+                document.getElementById('maxStreak').textContent = '最长' + maxStreak + '天';
+                document.getElementById('streakCount').textContent = maxStreak + '天';
+                document.getElementById('streakDays').textContent = maxStreak;
+
+                // 加载活动记录
+                loadActivityFeed();
+                
+                // 加载新增模块数据
+                loadSleepData();
+                loadMoodData();
+                loadShoppingData();
+                loadAnniversaryData();
+                loadFamilyData();
+                loadGoalsData();
+                
+                // 加载天气数据
+                loadWeatherData();
+                loadStoryData();
+                
             } catch (err) {
                 console.error('加载数据失败:', err);
             }
         }
 
-        // 图表实例
-        let weeklyChart, trendChart, categoryChart, habitsChart;
+        // 加载天气数据（从服务器获取）
+        async function loadWeatherData() {
+            try {
+                const res = await fetch('/api/weather');
+                const data = await res.json();
+                
+                if (data.success) {
+                    document.getElementById('weatherTemp').textContent = data.temperature + '°C';
+                    document.getElementById('weatherDesc').textContent = data.description;
+                    document.getElementById('weatherCity').textContent = data.city;
+                    document.getElementById('clothingAdvice').textContent = data.clothing;
+                    document.getElementById('exerciseAdvice').textContent = data.exercise;
+                } else {
+                    document.getElementById('weatherTemp').textContent = '--°C';
+                    document.getElementById('weatherDesc').textContent = '获取失败';
+                    document.getElementById('weatherCity').textContent = '重试中...';
+                    
+                    // 5秒后重试
+                    setTimeout(loadWeatherData, 5000);
+                }
+            } catch (err) {
+                console.error('加载天气失败:', err);
+                document.getElementById('weatherTemp').textContent = '--°C';
+                document.getElementById('weatherDesc').textContent = '网络错误';
+                document.getElementById('weatherCity').textContent = '检查连接...';
+                
+                // 5秒后重试
+                setTimeout(loadWeatherData, 5000);
+            }
+        }
+
+        // 加载故事数据
+        async function loadStoryData() {
+            try {
+                const res = await fetch('/api/stories');
+                const data = await res.json();
+                
+                const count = data.stories ? data.stories.length : 0;
+                document.getElementById('storyCount').textContent = count;
+            } catch (err) {
+                console.error('加载故事数据失败:', err);
+                document.getElementById('storyCount').textContent = '5+';
+            }
+        }
+
+        // 加载随机故事
+        async function loadRandomStory() {
+            try {
+                const res = await fetch('/api/stories');
+                const data = await res.json();
+                
+                if (data.stories && data.stories.length > 0) {
+                    const randomStory = data.stories[Math.floor(Math.random() * data.stories.length)];
+                    document.getElementById('randomStory').innerHTML = 
+                        `<strong style="color: var(--text-primary);">${randomStory.title}</strong><br><br>${randomStory.content}`;
+                } else {
+                    // 默认故事
+                    const defaultStories = [
+                        {
+                            title: '🌙 月亮婆婆的摇篮曲',
+                            content: '从前，月亮婆婆每天晚上都会唱摇篮曲，让所有的小动物都能安心入睡...'
+                        },
+                        {
+                            title: '⭐ 小星星的愿望',
+                            content: '有一颗小星星，它总是梦想着能落到地球上，看看人类的世界...'
+                        },
+                        {
+                            title: '🐰 小兔子的冒险',
+                            content: '小兔子白白第一次离开家门，去探索神秘的森林...'
+                        },
+                        {
+                            title: '🦊 智慧狐狸的故事',
+                            content: '森林里最聪明的狐狸，用智慧帮助了很多小动物...'
+                        },
+                        {
+                            title: '🌸 春天的魔法',
+                            content: '春天来了，万物复苏，花儿们开始施展魔法...'
+                        }
+                    ];
+                    
+                    const randomStory = defaultStories[Math.floor(Math.random() * defaultStories.length)];
+                    document.getElementById('randomStory').innerHTML = 
+                        `<strong style="color: var(--text-primary);">${randomStory.title}</strong><br><br>${randomStory.content}`;
+                    document.getElementById('storyCount').textContent = '5+';
+                }
+            } catch (err) {
+                console.error('加载故事失败:', err);
+                document.getElementById('randomStory').textContent = '故事加载失败，请稍后再试';
+            }
+        }
+
+        // 加载睡眠数据
+        async function loadSleepData() {
+            try {
+                const res = await fetch('/api/sleep');
+                const data = await res.json();
+                const today = new Date().toISOString().split('T')[0];
+                
+                if (data[today]) {
+                    const sleep = data[today];
+                    const hours = sleep.duration || 0;
+                    document.getElementById('sleepHours').textContent = hours.toFixed(1) + 'h';
+                    document.getElementById('sleepQuality').textContent = sleep.quality || '--';
+                    document.getElementById('sleepStart').textContent = sleep.start || '--';
+                    document.getElementById('sleepEnd').textContent = sleep.end || '--';
+                }
+            } catch (err) {
+                console.error('加载睡眠数据失败:', err);
+            }
+        }
+
+        // 加载心情数据
+        async function loadMoodData() {
+            try {
+                const res = await fetch('/api/mood');
+                const data = await res.json();
+                const today = new Date().toISOString().split('T')[0];
+                
+                const moods = data[today] || [];
+                const moodEmojis = { happy: '😄', good: '😊', normal: '😐', sad: '😢', angry: '😠', anxious: '😰' };
+                
+                if (moods.length > 0) {
+                    const lastMood = moods[moods.length - 1];
+                    document.getElementById('moodEmoji').textContent = moodEmojis[lastMood.mood] || '😊';
+                    document.getElementById('moodCount').textContent = moods.length + '条记录';
+                    
+                    const notesHtml = moods.slice(-3).map(m => 
+                        `<div class="activity-item" style="padding: 8px 0;">
+                            <span>${moodEmojis[m.mood] || '😊'}</span>
+                            <span style="margin-left: 8px; color: var(--text-secondary);">${m.note || '无备注'}</span>
+                        </div>`
+                    ).join('');
+                    document.getElementById('moodNotes').innerHTML = notesHtml;
+                }
+            } catch (err) {
+                console.error('加载心情数据失败:', err);
+            }
+        }
+
+        // 加载购物数据
+        async function loadShoppingData() {
+            try {
+                const res = await fetch('/api/shopping');
+                const data = await res.json();
+                
+                const items = data.items || [];
+                const unBought = items.filter(i => !i.bought);
+                const bought = items.filter(i => i.bought);
+                
+                document.getElementById('shoppingTotal').textContent = unBought.length;
+                document.getElementById('shoppingBought').textContent = '已购' + bought.length + '项';
+                
+                const listHtml = unBought.slice(0, 5).map(item => 
+                    `<div class="activity-item" style="padding: 8px 0;">
+                        <span style="color: var(--accent-orange);">•</span>
+                        <span style="margin-left: 8px;">${item.name} x${item.quantity || 1}</span>
+                    </div>`
+                ).join('');
+                document.getElementById('shoppingList').innerHTML = listHtml || '<div style="color: var(--text-muted);">清单为空</div>';
+            } catch (err) {
+                console.error('加载购物数据失败:', err);
+            }
+        }
+
+        // 加载纪念日数据
+        async function loadAnniversaryData() {
+            try {
+                const res = await fetch('/api/anniversary');
+                const data = await res.json();
+                
+                if (data.list && data.list.length > 0) {
+                    const today = new Date();
+                    const upcoming = data.list
+                        .map(a => {
+                            const next = new Date(a.date);
+                            next.setFullYear(today.getFullYear());
+                            if (next < today) next.setFullYear(today.getFullYear() + 1);
+                            return { ...a, days: Math.ceil((next - today) / (1000 * 60 * 60 * 24)) };
+                        })
+                        .sort((a, b) => a.days - b.days);
+                    
+                    if (upcoming.length > 0) {
+                        document.getElementById('nextAnniversary').textContent = upcoming[0].name;
+                        document.getElementById('anniversaryDays').textContent = upcoming[0].days + '天后';
+                        
+                        const listHtml = upcoming.slice(0, 3).map(a => 
+                            `<div class="activity-item" style="padding: 8px 0;">
+                                <span style="color: var(--accent-cyan);">•</span>
+                                <span style="margin-left: 8px;">${a.name} - ${a.date} (${a.days}天后)</span>
+                            </div>`
+                        ).join('');
+                        document.getElementById('anniversaryList').innerHTML = listHtml;
+                    }
+                }
+            } catch (err) {
+                console.error('加载纪念日数据失败:', err);
+            }
+        }
+
+        // 加载家庭数据
+        async function loadFamilyData() {
+            try {
+                const familyRes = await fetch('/api/family');
+                const family = await familyRes.json();
+                
+                const members = family.members || [];
+                document.getElementById('familyMembers').textContent = members.length + '人';
+                
+                const houseworkRes = await fetch('/api/housework');
+                const housework = await houseworkRes.json();
+                const today = new Date().toISOString().split('T')[0];
+                
+                const tasks = housework[today] || [];
+                const done = tasks.filter(t => t.completed);
+                
+                document.getElementById('houseworkTotal').textContent = tasks.length + '项';
+                document.getElementById('houseworkDone').textContent = done.length + '项';
+                document.getElementById('houseworkPending').textContent = (tasks.length - done.length) + '项';
+                
+                const listHtml = tasks.slice(0, 5).map(t => 
+                    `<div class="activity-item" style="padding: 8px 0;">
+                        <span style="color: ${t.completed ? 'var(--accent-green)' : 'var(--accent-orange)'};">
+                            ${t.completed ? '✓' : '•'}
+                        </span>
+                        <span style="margin-left: 8px; text-decoration: ${t.completed ? 'line-through' : 'none'};">
+                            ${t.task} (${t.assignee || '未分配'})
+                        </span>
+                    </div>`
+                ).join('');
+                document.getElementById('houseworkList').innerHTML = listHtml || '<div style="color: var(--text-muted);">暂无家务</div>';
+            } catch (err) {
+                console.error('加载家庭数据失败:', err);
+            }
+        }
+
+        // 加载目标数据
+        async function loadGoalsData() {
+            try {
+                const res = await fetch('/api/goals');
+                const data = await res.json();
+                
+                if (data.goals && data.goals.length > 0) {
+                    const activeGoals = data.goals.filter(g => g.status === 'active');
+                    
+                    if (activeGoals.length > 0) {
+                        const listHtml = activeGoals.map(g => {
+                            const progress = (g.current / g.target * 100).toFixed(0);
+                            return `
+                                <div style="padding: 16px; background: var(--bg-secondary); border-radius: 12px; margin-bottom: 12px;">
+                                    <div style="display: flex; justify-content: space-between; margin-bottom: 12px;">
+                                        <span style="font-weight: 600;">${g.type}</span>
+                                        <span style="color: var(--text-secondary);">${progress}%</span>
+                                    </div>
+                                    <div class="metric-bar">
+                                        <div class="metric-fill" style="width: ${progress}%; background: linear-gradient(90deg, var(--accent-cyan), var(--accent-purple));"></div>
+                                    </div>
+                                    <div style="display: flex; justify-content: space-between; margin-top: 8px; color: var(--text-muted); font-size: 12px;">
+                                        <span>${g.current} / ${g.target}</span>
+                                        <span>${g.deadline || '无截止日期'}</span>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('');
+                        document.getElementById('goalsList').innerHTML = listHtml;
+                    }
+                }
+            } catch (err) {
+                console.error('加载目标数据失败:', err);
+            }
+        }
+
+        // 加载活动记录
+        async function loadActivityFeed() {
+            try {
+                const today = new Date().toISOString().split('T')[0];
+                const activities = [];
+
+                // 加载健康数据
+                const healthRes = await fetch('/api/health');
+                const health = await healthRes.json();
+                if (health[today]) {
+                    if (health[today].water > 0) {
+                        activities.push({
+                            icon: '💧',
+                            title: `喝了 ${health[today].water} 杯水`,
+                            time: '今天',
+                            type: 'health'
+                        });
+                    }
+                    if (health[today].exercise > 0) {
+                        activities.push({
+                            icon: '🏃',
+                            title: `运动了 ${health[today].exercise} 分钟`,
+                            time: '今天',
+                            type: 'health'
+                        });
+                    }
+                }
+
+                // 加载饮食数据
+                const foodRes = await fetch('/api/food');
+                const food = await foodRes.json();
+                if (food[today] && food[today].meals) {
+                    food[today].meals.forEach(meal => {
+                        activities.push({
+                            icon: '🍽️',
+                            title: `${meal.meal}：${meal.food} (${meal.calories}卡)`,
+                            time: new Date(meal.time).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' }),
+                            type: 'food'
+                        });
+                    });
+                }
+
+                // 加载财务数据
+                const financeRes = await fetch('/api/finance');
+                const finance = await financeRes.json();
+                if (finance[today] && finance[today].expenses) {
+                    finance[today].expenses.forEach(exp => {
+                        activities.push({
+                            icon: '💰',
+                            title: `支出 ¥${exp.amount} (${exp.category})`,
+                            time: new Date(exp.time).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' }),
+                            type: 'finance'
+                        });
+                    });
+                }
+
+                // 渲染活动
+                const feedHtml = activities.slice(0, 10).map(act => `
+                    <div class="activity-item">
+                        <div class="activity-icon" style="background: ${getActivityColor(act.type)}">
+                            ${act.icon}
+                        </div>
+                        <div class="activity-content">
+                            <div class="activity-title">${act.title}</div>
+                            <div class="activity-time">${act.time}</div>
+                        </div>
+                    </div>
+                `).join('');
+
+                document.getElementById('activityFeed').innerHTML = 
+                    activities.length > 0 ? feedHtml : '<div class="activity-item">暂无活动记录</div>';
+
+            } catch (err) {
+                console.error('加载活动失败:', err);
+            }
+        }
+
+        function getActivityColor(type) {
+            const colors = {
+                health: 'rgba(6, 182, 212, 0.2)',
+                food: 'rgba(139, 92, 246, 0.2)',
+                finance: 'rgba(236, 72, 153, 0.2)'
+            };
+            return colors[type] || 'rgba(148, 163, 184, 0.1)';
+        }
 
         // 初始化图表
+        let weeklyChart, trendChart, categoryChart;
+
         async function initCharts() {
-            const chartOptions = {
+            const chartColors = {
+                cyan: '#06b6d4',
+                purple: '#8b5cf6',
+                pink: '#ec4899',
+                green: '#10b981',
+                orange: '#f59e0b'
+            };
+
+            const baseOptions = {
                 responsive: true,
                 maintainAspectRatio: false,
                 plugins: {
                     legend: {
+                        display: true,
                         position: 'top',
                         labels: {
+                            color: '#94a3b8',
                             usePointStyle: true,
-                            padding: 15
+                            padding: 20,
+                            font: { size: 12, weight: '500' }
                         }
                     }
                 },
                 scales: {
-                    y: {
-                        beginAtZero: true,
-                        grid: {
-                            color: 'rgba(0,0,0,0.05)'
-                        }
-                    },
                     x: {
-                        grid: {
-                            display: false
-                        }
+                        grid: { color: 'rgba(148, 163, 184, 0.05)' },
+                        ticks: { color: '#64748b' }
+                    },
+                    y: {
+                        grid: { color: 'rgba(148, 163, 184, 0.05)' },
+                        ticks: { color: '#64748b' }
                     }
                 }
             };
 
-            // 健康趋势图（折线图）
+            // 健康趋势图
             const weeklyCtx = document.getElementById('weeklyChart').getContext('2d');
             weeklyChart = new Chart(weeklyCtx, {
                 type: 'line',
                 data: { labels: [], datasets: [] },
-                options: chartOptions
+                options: {
+                    ...baseOptions,
+                    elements: {
+                        line: { tension: 0.4, borderWidth: 3 },
+                        point: { radius: 4, hoverRadius: 6, backgroundColor: '#0f1629' }
+                    }
+                }
             });
 
-            // 财务趋势图（柱状图）
+            // 财务趋势图
             const trendCtx = document.getElementById('trendChart').getContext('2d');
             trendChart = new Chart(trendCtx, {
                 type: 'bar',
                 data: { labels: [], datasets: [] },
-                options: chartOptions
+                options: baseOptions
             });
 
-            // 分类饼图
+            // 支出分类图
             const categoryCtx = document.getElementById('categoryChart').getContext('2d');
             categoryChart = new Chart(categoryCtx, {
                 type: 'doughnut',
@@ -510,98 +1323,61 @@
                     maintainAspectRatio: false,
                     plugins: {
                         legend: {
-                            position: 'right'
+                            position: 'right',
+                            labels: {
+                                color: '#94a3b8',
+                                padding: 15,
+                                font: { size: 12 }
+                            }
                         }
                     }
                 }
             });
 
-            // 习惯完成度（极地图）
-            const habitsCtx = document.getElementById('habitsChart').getContext('2d');
-            habitsChart = new Chart(habitsCtx, {
-                type: 'polarArea',
-                data: { labels: [], datasets: [] },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: {
-                            position: 'right'
-                        }
-                    }
-                }
-            });
-
-            // 加载图表数据
             await loadChartData();
         }
 
         // 加载图表数据
         async function loadChartData() {
             try {
-                // 加载健康趋势数据
+                // 健康趋势
                 const weeklyRes = await fetch('/api/chart/weekly');
                 const weeklyData = await weeklyRes.json();
-                weeklyChart.data.labels = weeklyData.labels;
-                weeklyChart.data.datasets = weeklyData.datasets;
+                
+                // 应用颜色
+                weeklyData.datasets[0].borderColor = '#06b6d4';
+                weeklyData.datasets[0].backgroundColor = 'rgba(6, 182, 212, 0.1)';
+                weeklyData.datasets[1].borderColor = '#8b5cf6';
+                weeklyData.datasets[1].backgroundColor = 'rgba(139, 92, 246, 0.1)';
+                weeklyData.datasets[2].borderColor = '#ec4899';
+                weeklyData.datasets[2].backgroundColor = 'rgba(236, 72, 153, 0.1)';
+                
+                weeklyChart.data = weeklyData;
                 weeklyChart.update();
 
-                // 加载财务趋势数据
+                // 财务趋势
                 const trendRes = await fetch('/api/chart/trend');
                 const trendData = await trendRes.json();
-                trendChart.data.labels = trendData.labels;
-                trendChart.data.datasets = trendData.datasets;
+                
+                trendData.datasets[0].backgroundColor = 'rgba(236, 72, 153, 0.8)';
+                trendData.datasets[1].backgroundColor = 'rgba(16, 185, 129, 0.8)';
+                
+                trendChart.data = trendData;
                 trendChart.update();
 
-                // 加载分类数据
+                // 支出分类
                 const categoryRes = await fetch('/api/chart/category');
                 const categoryData = await categoryRes.json();
-                categoryChart.data.labels = categoryData.labels;
-                categoryChart.data.datasets = categoryData.datasets;
+                
+                categoryData.datasets[0].backgroundColor = [
+                    '#06b6d4', '#8b5cf6', '#ec4899', '#10b981', '#f59e0b'
+                ];
+                
+                categoryChart.data = categoryData;
                 categoryChart.update();
 
-                // 加载习惯数据
-                const habits = readJSON('/api/habits');
-                updateHabitsChart(habits);
-
             } catch (err) {
-                console.error('加载图表数据失败:', err);
-            }
-        }
-
-        // 更新习惯图表
-        function updateHabitsChart(habits) {
-            const labels = [];
-            const data = [];
-            const colors = [
-                '#667eea', '#764ba2', '#f093fb', '#f5576c',
-                '#4facfe', '#43e97b', '#fa709a', '#fee140'
-            ];
-
-            if (habits.list) {
-                habits.list.forEach((habit, index) => {
-                    labels.push(habit.name);
-                    const streak = habit.streak || 0;
-                    const maxStreak = 30; // 假设最大连续30天
-                    data.push(Math.min(100, (streak / maxStreak) * 100));
-                });
-            }
-
-            habitsChart.data.labels = labels;
-            habitsChart.data.datasets = [{
-                data: data,
-                backgroundColor: colors.slice(0, labels.length)
-            }];
-            habitsChart.update();
-        }
-
-        // 辅助函数：读取 JSON
-        async function readJSON(url) {
-            try {
-                const res = await fetch(url);
-                return await res.json();
-            } catch {
-                return {};
+                console.error('加载图表失败:', err);
             }
         }
 
@@ -609,12 +1385,15 @@
         updateTime();
         setInterval(updateTime, 1000);
 
-        loadData();
-        setInterval(loadData, 30000); // 每30秒刷新
+        loadAllData();
+        setInterval(loadAllData, 30000);
 
-        // 初始化图表
         initCharts();
-        setInterval(loadChartData, 30000); // 每30秒刷新图表
+        setInterval(loadChartData, 30000);
+        
+        // 初始加载天气和故事
+        loadWeatherData();
+        loadStoryData();
     </script>
 </body>
 </html>
