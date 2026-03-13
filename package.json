@@ -14,7 +14,9 @@
     "install": "node scripts/install.js",
     "reset": "node scripts/reset-data.js",
     "generate-demo": "node scripts/generate-demo-data.js",
-    "start": "node scripts/lobster.js help"
+    "start": "node scripts/lobster.js help",
+    "web": "cd web && node server.js",
+    "web:ui": "start http://localhost:8080 && cd web && node server.js"
   },
   "keywords": [
     "openclaw",

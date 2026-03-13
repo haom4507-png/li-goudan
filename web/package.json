@@ -1,0 +1,18 @@
+{
+  "name": "li-goudan-web",
+  "version": "0.6.0",
+  "description": "🐕 李狗蛋 Web UI - 可视化管理界面",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "keywords": [
+    "openclaw",
+    "li-goudan",
+    "web-ui",
+    "dashboard"
+  ],
+  "author": "李景斌",
+  "license": "MIT"
+}

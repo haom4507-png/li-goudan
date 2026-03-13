@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🐕 李狗蛋 - 可视化管理界面</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        h1 {
+            font-size: 32px;
+            color: #333;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .time {
+            font-size: 18px;
+            color: #666;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card-title {
+            font-size: 20px;
+            color: #333;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-title span {
+            font-size: 28px;
+        }
+
+        .metric {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 15px 0;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .metric-label {
+            color: #666;
+            font-size: 16px;
+        }
+
+        .metric-value {
+            font-size: 32px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: #e9ecef;
+            border-radius: 5px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            transition: width 0.5s ease;
+        }
+
+        .insight-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .insight-card .card-title,
+        .insight-card .metric-label,
+        .insight-card .metric-value {
+            color: white;
+        }
+
+        .insight-item {
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .insight-item:last-child {
+            border-bottom: none;
+        }
+
+        .score-circle {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto;
+            font-size: 32px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .charts {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .chart-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .chart-container {
+            width: 100%;
+            height: 300px;
+            position: relative;
+        }
+
+        canvas {
+            width: 100% !important;
+            height: 300px !important;
+        }
+
+        footer {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            color: #666;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 5px 15px;
+            background: #667eea;
+            color: white;
+            border-radius: 20px;
+            font-size: 14px;
+            margin: 0 5px;
+        }
+
+        .status-dot {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            background: #4caf50;
+            border-radius: 50%;
+            margin-right: 5px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 头部 -->
+        <header>
+            <div>
+                <h1>🐕 李狗蛋</h1>
+                <p class="subtitle">OpenClaw 家庭智能管家 - 可视化管理界面</p>
+            </div>
+            <div class="time" id="currentTime"></div>
+        </header>
+
+        <!-- 综合评分 -->
+        <div class="grid">
+            <div class="card insight-card">
+                <div class="card-title">
+                    <span>🏆</span> 综合评分
+                </div>
+                <div class="score-circle" id="totalScore">--</div>
+                <div style="text-align: center; margin-top: 15px;">
+                    <span class="badge" id="healthBadge">健康: --</span>
+                    <span class="badge" id="moodBadge">心情: --</span>
+                    <span class="badge" id="financeBadge">财务: --</span>
+                    <span class="badge" id="habitsBadge">习惯: --</span>
+                </div>
+            </div>
+
+            <!-- 健康管理 -->
+            <div class="card">
+                <div class="card-title">
+                    <span>💧</span> 健康管理
+                </div>
+                <div class="metric">
+                    <span class="metric-label">今日喝水</span>
+                    <span class="metric-value" id="waterCount">--</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="waterProgress" style="width: 0%"></div>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">今日运动</span>
+                    <span class="metric-value" id="exerciseCount">--</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="exerciseProgress" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- 饮食记录 -->
+            <div class="card">
+                <div class="card-title">
+                    <span>🍽️</span> 饮食记录
+                </div>
+                <div class="metric">
+                    <span class="metric-label">今日餐数</span>
+                    <span class="metric-value" id="mealCount">--</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">总热量</span>
+                    <span class="metric-value" id="totalCalories">--</span>
+                </div>
+            </div>
+
+            <!-- 财务管理 -->
+            <div class="card">
+                <div class="card-title">
+                    <span>💰</span> 财务管理
+                </div>
+                <div class="metric">
+                    <span class="metric-label">今日支出</span>
+                    <span class="metric-value" id="todayExpense">--</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">今日收入</span>
+                    <span class="metric-value" id="todayIncome">--</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 智能洞察 -->
+        <div class="grid">
+            <div class="card">
+                <div class="card-title">
+                    <span>💡</span> 智能洞察
+                </div>
+                <div id="insights">
+                    <div class="loading">加载中...</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">
+                    <span>🎯</span> 智能建议
+                </div>
+                <div id="suggestions">
+                    <div class="loading">加载中...</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 数据可视化 -->
+        <div class="charts">
+            <div class="chart-card">
+                <div class="card-title">
+                    <span>📊</span> 健康趋势（近7天）
+                </div>
+                <div class="chart-container">
+                    <canvas id="weeklyChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-card">
+                <div class="card-title">
+                    <span>📈</span> 财务分析（近7天）
+                </div>
+                <div class="chart-container">
+                    <canvas id="trendChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-card">
+                <div class="card-title">
+                    <span>🍕</span> 支出分类
+                </div>
+                <div class="chart-container">
+                    <canvas id="categoryChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-card">
+                <div class="card-title">
+                    <span>⭐</span> 习惯完成度
+                </div>
+                <div class="chart-container">
+                    <canvas id="habitsChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- 页脚 -->
+        <footer>
+            <p>
+                <span class="status-dot"></span>
+                李狗蛋 Web UI v0.6.0 |
+                数据实时同步 |
+                <a href="https://github.com/haom4507-png/li-goudan" target="_blank">GitHub</a>
+            </p>
+        </footer>
+    </div>
+
+    <script>
+        // 更新时间
+        function updateTime() {
+            const now = new Date();
+            const options = {
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                weekday: 'long',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+                hour12: false
+            };
+            document.getElementById('currentTime').textContent =
+                now.toLocaleString('zh-CN', options);
+        }
+
+        // 加载数据
+        async function loadData() {
+            try {
+                // 加载摘要数据
+                const summaryRes = await fetch('/api/summary');
+                const summary = await summaryRes.json();
+
+                // 更新健康数据
+                document.getElementById('waterCount').textContent =
+                    summary.health.water + '/8 杯';
+                document.getElementById('waterProgress').style.width =
+                    (summary.health.water / 8 * 100) + '%';
+
+                document.getElementById('exerciseCount').textContent =
+                    summary.health.exercise + '/30 分钟';
+                document.getElementById('exerciseProgress').style.width =
+                    (summary.health.exercise / 30 * 100) + '%';
+
+                // 更新饮食数据
+                document.getElementById('mealCount').textContent =
+                    summary.food.meals + ' 餐';
+                document.getElementById('totalCalories').textContent =
+                    summary.food.calories + ' 卡';
+
+                // 更新财务数据
+                document.getElementById('todayExpense').textContent =
+                    '¥' + summary.finance.expense.toFixed(2);
+                document.getElementById('todayIncome').textContent =
+                    '¥' + summary.finance.income.toFixed(2);
+
+                // 加载分析数据
+                const analyzeRes = await fetch('/api/analyze');
+                const analyze = await analyzeRes.json();
+
+                // 更新评分
+                const totalScore = Math.round(
+                    (analyze.score.health + analyze.score.mood +
+                     analyze.score.finance + analyze.score.habits) / 4
+                );
+                document.getElementById('totalScore').textContent = totalScore;
+
+                document.getElementById('healthBadge').textContent =
+                    '健康: ' + analyze.score.health;
+                document.getElementById('moodBadge').textContent =
+                    '心情: ' + analyze.score.mood;
+                document.getElementById('financeBadge').textContent =
+                    '财务: ' + analyze.score.finance;
+                document.getElementById('habitsBadge').textContent =
+                    '习惯: ' + analyze.score.habits;
+
+                // 更新洞察
+                const insightsHtml = analyze.insights.map(insight =>
+                    `<div class="insight-item">• ${insight}</div>`
+                ).join('');
+                document.getElementById('insights').innerHTML = insightsHtml;
+
+                // 更新建议
+                const suggestionsHtml = analyze.suggestions.map(suggestion =>
+                    `<div class="insight-item">• ${suggestion}</div>`
+                ).join('');
+                document.getElementById('suggestions').innerHTML = suggestionsHtml;
+
+            } catch (err) {
+                console.error('加载数据失败:', err);
+            }
+        }
+
+        // 图表实例
+        let weeklyChart, trendChart, categoryChart, habitsChart;
+
+        // 初始化图表
+        async function initCharts() {
+            const chartOptions = {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                        labels: {
+                            usePointStyle: true,
+                            padding: 15
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: {
+                            color: 'rgba(0,0,0,0.05)'
+                        }
+                    },
+                    x: {
+                        grid: {
+                            display: false
+                        }
+                    }
+                }
+            };
+
+            // 健康趋势图（折线图）
+            const weeklyCtx = document.getElementById('weeklyChart').getContext('2d');
+            weeklyChart = new Chart(weeklyCtx, {
+                type: 'line',
+                data: { labels: [], datasets: [] },
+                options: chartOptions
+            });
+
+            // 财务趋势图（柱状图）
+            const trendCtx = document.getElementById('trendChart').getContext('2d');
+            trendChart = new Chart(trendCtx, {
+                type: 'bar',
+                data: { labels: [], datasets: [] },
+                options: chartOptions
+            });
+
+            // 分类饼图
+            const categoryCtx = document.getElementById('categoryChart').getContext('2d');
+            categoryChart = new Chart(categoryCtx, {
+                type: 'doughnut',
+                data: { labels: [], datasets: [] },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'right'
+                        }
+                    }
+                }
+            });
+
+            // 习惯完成度（极地图）
+            const habitsCtx = document.getElementById('habitsChart').getContext('2d');
+            habitsChart = new Chart(habitsCtx, {
+                type: 'polarArea',
+                data: { labels: [], datasets: [] },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'right'
+                        }
+                    }
+                }
+            });
+
+            // 加载图表数据
+            await loadChartData();
+        }
+
+        // 加载图表数据
+        async function loadChartData() {
+            try {
+                // 加载健康趋势数据
+                const weeklyRes = await fetch('/api/chart/weekly');
+                const weeklyData = await weeklyRes.json();
+                weeklyChart.data.labels = weeklyData.labels;
+                weeklyChart.data.datasets = weeklyData.datasets;
+                weeklyChart.update();
+
+                // 加载财务趋势数据
+                const trendRes = await fetch('/api/chart/trend');
+                const trendData = await trendRes.json();
+                trendChart.data.labels = trendData.labels;
+                trendChart.data.datasets = trendData.datasets;
+                trendChart.update();
+
+                // 加载分类数据
+                const categoryRes = await fetch('/api/chart/category');
+                const categoryData = await categoryRes.json();
+                categoryChart.data.labels = categoryData.labels;
+                categoryChart.data.datasets = categoryData.datasets;
+                categoryChart.update();
+
+                // 加载习惯数据
+                const habits = readJSON('/api/habits');
+                updateHabitsChart(habits);
+
+            } catch (err) {
+                console.error('加载图表数据失败:', err);
+            }
+        }
+
+        // 更新习惯图表
+        function updateHabitsChart(habits) {
+            const labels = [];
+            const data = [];
+            const colors = [
+                '#667eea', '#764ba2', '#f093fb', '#f5576c',
+                '#4facfe', '#43e97b', '#fa709a', '#fee140'
+            ];
+
+            if (habits.list) {
+                habits.list.forEach((habit, index) => {
+                    labels.push(habit.name);
+                    const streak = habit.streak || 0;
+                    const maxStreak = 30; // 假设最大连续30天
+                    data.push(Math.min(100, (streak / maxStreak) * 100));
+                });
+            }
+
+            habitsChart.data.labels = labels;
+            habitsChart.data.datasets = [{
+                data: data,
+                backgroundColor: colors.slice(0, labels.length)
+            }];
+            habitsChart.update();
+        }
+
+        // 辅助函数：读取 JSON
+        async function readJSON(url) {
+            try {
+                const res = await fetch(url);
+                return await res.json();
+            } catch {
+                return {};
+            }
+        }
+
+        // 初始化
+        updateTime();
+        setInterval(updateTime, 1000);
+
+        loadData();
+        setInterval(loadData, 30000); // 每30秒刷新
+
+        // 初始化图表
+        initCharts();
+        setInterval(loadChartData, 30000); // 每30秒刷新图表
+    </script>
+</body>
+</html>
